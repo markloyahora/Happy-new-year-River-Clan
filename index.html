@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>С наступающим 2027!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  body {
+    min-height: 100vh;
+    background: #1e201d;
+    color: #f3f4f1;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- фоновая сетка и виньетка ---------- */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image: linear-gradient(
+      90deg,
+      transparent calc(14.28% - 0.5px), rgba(255,255,255,0.032) 14.28%, transparent calc(14.28% + 0.5px),
+      transparent calc(28.56% - 0.5px), rgba(255,255,255,0.032) 28.56%, transparent calc(28.56% + 0.5px),
+      transparent calc(42.84% - 0.5px), rgba(255,255,255,0.032) 42.84%, transparent calc(42.84% + 0.5px),
+      transparent calc(57.12% - 0.5px), rgba(255,255,255,0.032) 57.12%, transparent calc(57.12% + 0.5px),
+      transparent calc(71.4% - 0.5px),  rgba(255,255,255,0.032) 71.4%,  transparent calc(71.4% + 0.5px),
+      transparent calc(85.68% - 0.5px), rgba(255,255,255,0.032) 85.68%, transparent calc(85.68% + 0.5px)
+    );
+  }
+  .bg-vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 55% at 72% 52%, rgba(255, 190, 110, 0.08), transparent 65%),
+      radial-gradient(ellipse 80% 80% at 50% 50%, transparent 55%, rgba(0,0,0,0.45) 100%);
+  }
+
+  /* ---------- слой падающего снега (строго на фоне) ---------- */
+  .snow-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 2;
+  }
+  .snow-bg span {
+    position: absolute;
+    top: -20px;
+    color: #ffffff;
+    user-select: none;
+    will-change: transform;
+    animation: snowFall linear infinite;
+  }
+  @keyframes snowFall {
+    0%   { transform: translate3d(0, -10vh, 0) rotate(0deg); }
+    100% { transform: translate3d(var(--drift, -30px), 110vh, 0) rotate(360deg); }
+  }
+
+  /* ---------- верхняя полупрозрачная панель (только надписи) ---------- */
+  .top-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 58px;
+    background: rgba(10, 11, 10, 0.58);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    padding: 0 24px;
+  }
+
+  .top-nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 44px;
+    flex-wrap: wrap;
+  }
+
+  .nav-link {
+    position: relative;
+    color: rgba(255, 255, 255, 0.68);
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 6px 0;
+    transition: color 0.22s ease;
+    white-space: nowrap;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    background: #e7f3b0;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.25s ease;
+  }
+  .nav-link:hover,
+  .nav-link:focus-visible {
+    color: #e7f3b0;
+    outline: none;
+  }
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  /* ---------- обёртка экрана ---------- */
+  .frame {
+    position: relative;
+    z-index: 5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  /* ---------- герой ---------- */
+  .hero {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(320px, 47%) 1fr;
+    align-items: center;
+    padding: 96px 48px 64px;
+    gap: 20px;
+    position: relative;
+  }
+
+  .hero-left {
+    padding-left: clamp(0px, 3vw, 42px);
+    padding-bottom: 20px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .headline {
+    font-family: 'Manrope', 'Inter', sans-serif;
+    font-size: clamp(38px, 4.6vw, 66px);
+    line-height: 1.12;
+    font-weight: 300;
+    color: #f4f5f2;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+  }
+  .headline b {
+    font-weight: 700;
+    color: #ffffff;
+    display: block;
+  }
+
+  .lead {
+    font-size: clamp(14px, 1.18vw, 17px);
+    line-height: 1.55;
+    color: rgba(255,255,255,0.78);
+    max-width: 360px;
+    margin-bottom: 38px;
+    font-weight: 400;
+  }
+
+  .cta-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 19px 40px;
+    background: #e7f3b0;
+    color: #161912;
+    border: none;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 10px 34px rgba(231, 243, 176, 0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    font-family: inherit;
+  }
+  .cta-pill:hover {
+    transform: translateY(-2px);
+    background: #f0f8c8;
+    box-shadow: 0 14px 40px rgba(231, 243, 176, 0.36);
+  }
+  .cta-pill:active { transform: translateY(0); }
+
+  /* ---------- правая композиция: фото ели ---------- */
+  .hero-right {
+    --tree-h: min(76vh, 740px);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .panel-block {
+    position: absolute;
+    background: #242623;
+    border: 1px solid rgba(255,255,255,0.045);
+    border-radius: 4px;
+    pointer-events: none;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    z-index: 1;
+  }
+  .panel-1 { width: 240px; height: 120px; top: 8%;  left: 6%;  }
+  .panel-2 { width: 170px; height: 150px; top: 4%;  right: 4%; }
+  .panel-3 { width: 200px; height: 110px; bottom: 12%; left: 0%; }
+  .panel-4 { width: 130px; height: 190px; top: 36%; right: -1%; }
+
+  .warm-strip {
+    position: absolute;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #ffbe6b, #ffe1a8, #ffbe6b, transparent);
+    box-shadow: 0 0 18px 3px rgba(255, 178, 86, 0.55);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .strip-1 { width: 190px; top: 21%; left: 24%; }
+  .strip-2 { width: 150px; top: 26%; right: 10%; }
+
+  .warm-orb {
+    position: absolute;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 180, 90, 0.26), transparent 68%);
+    filter: blur(26px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 { top: 18%; left: 26%; }
+  .orb-2 {
+    bottom: 12%; right: 14%;
+    width: 230px; height: 230px;
+    background: radial-gradient(circle, rgba(231, 243, 176, 0.13), transparent 68%);
+  }
+
+  .tree-photo-wrap {
+    position: relative;
+    z-index: 3;
+    display: inline-block;
+    line-height: 0;
+  }
+
+  .tree-photo {
+    display: block;
+    max-height: var(--tree-h);
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+    filter: drop-shadow(0 28px 52px rgba(0, 0, 0, 0.8));
+  }
+
+  /* ---------- ПОСТОЯННО СВЕТЯЩИЕСЯ ХОТСПОТЫ ---------- */
+  .hotspot {
+    position: absolute;
+    width: var(--s, 5%);
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    padding: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 5;
+
+    background: radial-gradient(circle,
+      rgba(231, 243, 176, 0.20) 0%,
+      rgba(231, 243, 176, 0.08) 62%,
+      transparent 100%);
+    border: 1.5px solid rgba(231, 243, 176, 0.85);
+    box-shadow:
+      0 0 10px rgba(231, 243, 176, 0.6),
+      0 0 20px rgba(255, 190, 100, 0.25),
+      inset 0 0 7px rgba(231, 243, 176, 0.25);
+
+    animation: hotspotGlow 2.8s ease-in-out infinite;
+    transition: transform 0.2s ease, background 0.25s ease,
+                border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .hotspot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(231, 243, 176, 0.55);
+    animation: hotspotRing 2.8s ease-out infinite;
+    pointer-events: none;
+  }
+
+  .hotspot:nth-of-type(3n)     { animation-delay: -0.9s; }
+  .hotspot:nth-of-type(3n+1)   { animation-delay: -1.8s; }
+  .hotspot:nth-of-type(4n)     { animation-delay: -1.3s; }
+  .hotspot:nth-of-type(4n+1)   { animation-delay: -2.3s; }
+
+  .hotspot:nth-of-type(3n)::after   { animation-delay: -0.9s; }
+  .hotspot:nth-of-type(3n+1)::after { animation-delay: -1.8s; }
+  .hotspot:nth-of-type(4n)::after   { animation-delay: -1.3s; }
+  .hotspot:nth-of-type(4n+1)::after { animation-delay: -2.3s; }
+
+  .hotspot:hover,
+  .hotspot:focus-visible {
+    transform: translate(-50%, -50%) scale(1.12);
+    background: radial-gradient(circle,
+      rgba(231, 243, 176, 0.38) 0%,
+      rgba(231, 243, 176, 0.14) 65%,
+      transparent 100%);
+    border-color: #f3f8d4;
+    box-shadow:
+      0 0 20px rgba(231, 243, 176, 0.95),
+      0 0 36px rgba(255, 190, 100, 0.5),
+      inset 0 0 12px rgba(231, 243, 176, 0.45);
+    animation-play-state: paused;
+  }
+  .hotspot:active { transform: translate(-50%, -50%) scale(0.95); }
+  .hotspot:focus-visible { outline: none; }
+
+  @keyframes hotspotGlow {
+    0%, 100% {
+      border-color: rgba(231, 243, 176, 0.68);
+      box-shadow:
+        0 0 9px rgba(231, 243, 176, 0.48),
+        0 0 18px rgba(255, 190, 100, 0.2),
+        inset 0 0 6px rgba(231, 243, 176, 0.2);
+    }
+    50% {
+      border-color: rgba(231, 243, 176, 0.98);
+      box-shadow:
+        0 0 16px rgba(231, 243, 176, 0.82),
+        0 0 28px rgba(255, 190, 100, 0.38),
+        inset 0 0 9px rgba(231, 243, 176, 0.34);
+    }
+  }
+
+  @keyframes hotspotRing {
+    0%   { transform: scale(0.96); opacity: 0.68; }
+    70%  { opacity: 0.12; }
+    100% { transform: scale(1.16); opacity: 0; }
+  }
+
+  /* ---------- нижняя подсказка ---------- */
+  .scroll-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 11.5px;
+    color: rgba(255,255,255,0.66);
+    z-index: 20;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .mouse-icon {
+    width: 14px; height: 21px;
+    border: 1.2px solid rgba(255,255,255,0.6);
+    border-radius: 8px;
+    position: relative;
+  }
+  .mouse-icon::after {
+    content: "";
+    position: absolute;
+    left: 50%; top: 4px;
+    width: 2px; height: 4px;
+    margin-left: -1px;
+    border-radius: 2px;
+    background: #e7f3b0;
+    animation: wheel 1.7s ease-in-out infinite;
+  }
+  @keyframes wheel {
+    0%, 100% { transform: translateY(0); opacity: 1; }
+    60%      { transform: translateY(5px); opacity: 0.2; }
+  }
+
+  /* ---------- модалка ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 11, 10, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .modal {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    max-height: 84vh;
+    display: flex;
+    flex-direction: column;
+    background: #242623;
+    border: 1px solid rgba(231, 243, 176, 0.22);
+    border-radius: 18px;
+    padding: 38px 34px 34px;
+    box-shadow: 0 28px 80px rgba(0,0,0,0.7), 0 0 40px rgba(231, 243, 176, 0.06);
+    transform: translateY(16px) scale(0.96);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
+
+  .modal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #e7f3b0;
+    margin-bottom: 14px;
+    font-weight: 600;
+    padding-right: 44px;
+  }
+  .modal-badge i {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #e7f3b0;
+    box-shadow: 0 0 10px #e7f3b0;
+    flex: 0 0 auto;
+  }
+
+  .modal-author {
+    font-family: 'Manrope', 'Inter', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 14px;
+  }
+
+  .modal-scroll {
+    overflow-y: auto;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(231, 243, 176, 0.3) transparent;
+  }
+  .modal-scroll::-webkit-scrollbar { width: 5px; }
+  .modal-scroll::-webkit-scrollbar-thumb {
+    background: rgba(231, 243, 176, 0.3);
+    border-radius: 4px;
+  }
+
+  .modal-text {
+    font-size: 16.5px;
+    line-height: 1.6;
+    color: #f4f5f2;
+    font-weight: 400;
+    white-space: pre-line;
+  }
+
+  /* Карточка с картинкой-мемом */
+  .meme-card {
+    margin-top: 20px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 205, 95, 0.25);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    line-height: 0;
+  }
+  .meme-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 13px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(231, 243, 176, 0.22);
+    color: #e7f3b0;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.22s ease, color 0.22s ease,
+                border-color 0.22s ease, transform 0.3s ease;
+    font-family: inherit;
+    z-index: 2;
+  }
+  .modal-close svg { width: 14px; height: 14px; display: block; }
+  .modal-close:hover {
+    background: #e7f3b0;
+    color: #161912;
+    border-color: #e7f3b0;
+    transform: rotate(90deg);
+  }
+  .modal-close:active { transform: rotate(90deg) scale(0.92); }
+
+  /* ---------- адаптив ---------- */
+  @media (max-width: 980px) {
+    .top-nav { height: 54px; }
+    .top-nav-inner { gap: 26px; }
+    .nav-link { font-size: 10.5px; letter-spacing: 0.12em; }
+    .hero {
+      grid-template-columns: 1fr;
+      padding: 82px 24px 86px;
+      gap: 12px;
+    }
+    .hero-left {
+      order: 2;
+      padding-left: 0;
+      text-align: left;
+    }
+    .hero-right {
+      order: 1;
+      --tree-h: 54vh;
+    }
+    .scroll-hint { bottom: 18px; }
+  }
+  @media (max-width: 520px) {
+    .headline { font-size: 36px; }
+    .panel-1, .panel-2, .panel-4 { display: none; }
+    .cta-pill { width: 100%; }
+    .hero-right { --tree-h: 48vh; }
+    .top-nav-inner { gap: 18px; }
+    .nav-link { font-size: 10px; letter-spacing: 0.1em; }
+    .modal { padding: 34px 22px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-vignette"></div>
+<div class="bg-grid"></div>
+<div class="snow-bg" id="snowBg" aria-hidden="true"></div>
+
+<!-- Верхняя полупрозрачная панель: только текстовые надписи -->
+<header class="top-nav">
+  <nav class="top-nav-inner" aria-label="Навигация по разделам">
+    <a class="nav-link" href="https://vk.ru/riverclan_catwar" target="_blank" rel="noopener noreferrer">Группа в ВК</a>
+    <a class="nav-link" href="https://river-advent-hophoppe.msk1.amvera.tech//" target="_blank" rel="noopener noreferrer">Адвент Календарь</a>
+    <a class="nav-link" href="https://catwar.su/cw3/" target="_blank" rel="noopener noreferrer">Игровая</a>
+  </nav>
+</header>
+
+<div class="frame">
+  <main class="hero">
+    <section class="hero-left">
+      <h1 class="headline">
+        С наступающим
+        <b>Новым 2027</b>
+        годом!
+      </h1>
+
+      <p class="lead">
+        Здесь были собраны все поздравления речных жителей.
+        Спасибо за ваши теплые слова и пожелания!
+      </p>
+
+      <button class="cta-pill" onclick="showGreeting()">Получить поздравление</button>
+    </section>
+
+    <section class="hero-right" id="tree">
+      <div class="panel-block panel-1"></div>
+      <div class="panel-block panel-2"></div>
+      <div class="panel-block panel-3"></div>
+      <div class="panel-block panel-4"></div>
+
+      <div class="warm-orb orb-1"></div>
+      <div class="warm-orb orb-2"></div>
+      <div class="warm-strip strip-1"></div>
+      <div class="warm-strip strip-2"></div>
+
+      <div class="tree-photo-wrap">
+        <img class="tree-photo" src="tree.png" alt="Новогодняя ёлка с игрушками и подарками" draggable="false">
+
+        <!-- 17 зон строго по синим отметкам -->
+        <button class="hotspot" style="left:41.7%; top:17.3%; --s:5.0%" aria-label="Открыть поздравление"></button>
+        <button class="hotspot" style="left:47.9%; top:17.1%; --s:5.4%" aria-label="Открыть поздравление"></button>
+
+        <button class="hotspot" style="left:46.4%; top:26.9%; --s:4.6%" aria-label="Открыть поздравление"></button>
+        <button class="hotspot" style="left:57.4%; top:26.4%; --s:5.0%" aria-label="Открыть поздравление"></button>
+
+        <button class="hotspot" style="left:37.0%; top:32.4%; --s:4.8%" aria-label="Открыть поздравление"></button>
+        <button class="hotspot" style="left:63.3%; top:35.1%; --s:5.0%" aria-label="Открыть поздравление"></button>
+
+        <button class="hotspot" style="left:39.3%; top:43.3%; --s:5.0%" aria-label="Открыть поздравление"></button>
+        <button class="hotspot" style="left:53.1%; top:46.9%; --s:4.8%" aria-label="Открыть поздравление"></button>
+
+        <button class="hotspot" style="left:39.3%; top:54.6%; --s:4.8%" aria-label="Открыть поздравление"></button>
+        <button class="hotspot" style="left:56.9%; top:59.1%; --s:5.0%" aria-label="Открыть поздравление"></button>
+        <button class="hotspot" style="left:64.4%; top:56.0%; --s:5.0%" aria-label="Открыть поздравление"></button>
+        <button class="hotspot" style="left:69.1%; top:55.4%; --s:4.8%" aria-label="Открыть поздравление"></button>
+
+        <button class="hotspot" style="left:34.0%; top:65.4%; --s:5.0%" aria-label="Открыть поздравление"></button>
+        <button class="hotspot" style="left:65.1%; top:67.0%; --s:5.0%" aria-label="Открыть поздравление"></button>
+
+        <button class="hotspot" style="left:51.1%; top:69.6%; --s:5.6%" aria-label="Открыть поздравление"></button>
+        <button class="hotspot" style="left:29.1%; top:73.6%; --s:4.8%" aria-label="Открыть поздравление"></button>
+        <button class="hotspot" style="left:58.4%; top:75.4%; --s:4.8%" aria-label="Открыть поздравление"></button>
+      </div>
+    </section>
+  </main>
+
+  <div class="scroll-hint">
+    <span class="mouse-icon"></span>
+    <span>Нажми на игрушку — откроется поздравление</span>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalAuthor">
+    <button class="modal-close" id="modalClose" aria-label="Закрыть" title="Закрыть">
+      <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <line x1="2" y1="2" x2="12" y2="12"/>
+        <line x1="12" y1="2" x2="2" y2="12"/>
+      </svg>
+    </button>
+    <div class="modal-badge"><i></i>Теплые слова Речных жителей</div>
+    <div class="modal-author" id="modalAuthor"></div>
+    <div class="modal-scroll">
+      <div class="modal-text" id="greetingText"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==================== НАСТРОЙКА ГУГЛ-ТАБЛИЦЫ (ОПЦИОНАЛЬНО) ==================== */
+const SHEET_CSV_URL   = '';
+const APPS_SCRIPT_URL = '';
+
+/* ==================== ВСЕ 20 ПОЗДРАВЛЕНИЙ ИЗ НОВОГО Pozdravlenia.docx ==================== */
+const EMBEDDED_GREETINGS = [
+  // Page 1
+  {
+    author: "Анон",
+    text: "С Новым годом! Пусть он принесёт в вашу жизнь побольше радости, душевного тепла и спокойствия. Желаю, чтобы каждый день начинался с добрых мыслей, а завершался с чувством лёгкости. Пусть рядом всегда будут люди, с которыми тепло и надёжно, в доме царят уют и согласие, а все ваши мечты находят свой самый счастливый путь к исполнению!"
+  },
+  // Page 2
+  {
+    author: "Анон",
+    text: "С наступающим новым годом, племя!\nПусть в новом году будет поменьше суеты. Желаю здоровья всем, чтобы были яркие события и вдохновение каждый день. И пусть сбудется хотя бы одно, по настоящему важное желание.. А ещё, хочется отдельно поблагодарить моих знакомых и друзей, что были со мной в этом году.\nВ общем, желаю всего хорошего!!!"
+  },
+  // Page 3
+  {
+    author: "Пушистик",
+    text: "С Новым Годом, самые прекрасные, самые классные, самые милые жители Ручного племени 🐾\nВы все супер пупер крутышки, люблю обожаю каждого, + вайб на каждом меро, такая слаженная работа, такой классный коллектив, уже почти 10 лет здесь, и каждый раз хочется возвращаться!\nОлеся, я набью татуировку на лбу, получать люли - вместе!\nЗима, я хочу с тобой дружить, пиши звони мне, я люблю тебя!\nСкол, не знаю увидишь ты это или нет, но я тебя обожаю, почти 6 лет бок о бок, это нифига себе! Желаю нам ещё раз в 5-10 больше 🐾🐾🐾🐾"
+  },
+  // Page 4
+  {
+    author: "Анон",
+    text: "С Новым годом, друзья!\nВремя идет, речное племя все хорошеет и хорошеет. За пять лет (с перерывами), которые я здесь нахожусь, наш дом изменился до неузнаваемости. В лучшую сторону, конечно же.\nПусть и в новом году наше племя продолжает расти и развиваться! Большое спасибо всем тем, кто день изо дня не покладая лап трудится на благо речного коллектива!\nЕще раз с Новым годом, друзья!"
+  },
+  // Page 5
+  {
+    author: "Ночушка",
+    text: "С новым годом, речное племя! Я здесь впервые и хочу поблагодарить Лисоньку, Одурь, Самозабвение и Свободолюбивенького! Все они помогли мне освоиться в игре и подарили незабываемые эмоции! Желаю всем найти таких же друзей)"
+  },
+  // Page 6
+  {
+    author: "Анон",
+    text: "Поздравляю с Новым Годом! Желаю всем в этом году бесконечного много свободного времени, чтобы задротить в пиксельных котиков и столько же денег, чтобы не нужно было работать."
+  },
+  // Page 7
+  {
+    author: "Сладкоречивый",
+    text: "(Переход от вара на реал плавный. Пытался с рифмой, но вышло как всегда)\n*Под лапками хрустит снежок,*\nИ всюду слышится смешок.\nКотята сквозь сугробы скачут,\nВоители улыбки прячут.\nПусть в этот славный, зимний день\nНас не пугает вьюга и метель,\nПусть звёзды освещают путь\nИ не дают с него свернуть.\nПусть в нашем лагере родном\nУютно будет нам в ненастье,\nИ в новый цикл в каждый дом\nПридут удача, мир и счастье!\nПусть этот праздник волшебства\nПодарит сказку и тепло,\nЗажгутся яркие огни,\nИ на душе станет светло.\nИ пусть сверкает ёлка в огоньках,\nИ чудо к нам скорее мчится,\nПусть всё, о чём мечталось в снах,\nВ грядущем обязательно случится!\nЖелаю бодрости, побед,\nЗдоровья, верности, любви!\nПусть Новый год укроет от тревог\nИ сбережет заветные мечты!\nДрузья, всех с чудесным Новым годом!!!\nq(≧∇≦q)♥🐾🐾🐾🐾"
+  },
+  // Page 8
+  {
+    author: "Круть",
+    text: "С Новым годом,\nРечное племя!\nХочу пожелать каждому из вас побольше радости, тепла, вдохновения\nСпасибо всем, кто делает наше племя таким уютным и живым. За общение, смешные моменты, движуху и просто за то, что вы есть. Очень рада быть частью этой компании пушистых (и лысых) личностей!\nПусть новый год принесёт нам ещё больше классных воспоминаний, весёлых историй и незабываемых моментов.\nПусть в вашем доме будет вечный сиксевен!"
+  },
+  // Page 9
+  {
+    author: "Шёпот Вьюг",
+    text: "Речное племя, мои любимейшие соплеменники, поздравляю с наступающим Новым годом! В первую очередь хотелось бы сказать спасибо за этот чудесный год, для меня он стал самым лучшим благодаря, в том числе, вам. Экспедиция, Охота за удачей, каждый момент с вами будет трепетно храниться в моем сердечке. Спасибо всем-всем кого я знаю лично, вы самые лучшие самые милые и я вас безумно сильно люблю. Рыболовы, желаю провести этот праздник в кругу близких, в тепле и уюте. Желаю чтобы в новом году вы были счастливы и достигли всех своих желаний. Слушайте крутую музыку, вкусно кушайте, и не болейте, зайки! сердечко сердечко поцелуйчик хлопушка"
+  },
+  // Page 10
+  {
+    author: "Рогозогрызка",
+    text: "поздравляю всех речных с новым годом!\nза эти короткие полгода я и впрямь наконец почувствовала себя как дома. и пусть я особо не общаюсь со многими лично, самое главное в этом племени для меня (и, думаю, для многих) – это дружный коллектив. такой сплоченной фракции я еще не видела, и очень рада, что попала именно сюда.\nв наступающем 2027 году желаю, чтобы река оставалась такой же единой, чтобы племя не теряло свою главную изюминку, а также всего самого наилучшего и только добра каждому жителю этого прекрасного места. аве река!"
+  },
+  // Page 11
+  {
+    author: "Анон",
+    text: "я иначе забуду это сделать"
+  },
+  // Page 12
+  {
+    author: "Калинка",
+    text: "кчау, племя!\nХочу поздравить всех с наступающим новым годом!!\nПусть он будет незабываемо волшебным для всех хвостиков!\nБлагодарна друзьям и родным за поддержку в этом году, вы самые лучшие!!\nСлепое Откровение, Диколапа, Вороново Крыло, Воронёнок, Мышиный Горошек, Лисохватка, очень вас лав!\nТакже очень люблю все своих котяток<3 они для меня самые лучшие!\nВыражаю благодарность всем художникам, участвующих в оформлении адветнта, обрисовках зимних локаций, и других штучек, создающих позитивную, новогоднюю атмосферу! Все очень хорошо потрудились! Счастливого нового года!! :333"
+  },
+  // Page 13
+  {
+    author: "Ранняя Заря",
+    text: "С Новым Годом, соплеменники! Хочу пожелать вам успехов в Новом году и пусть неудачи обходят вас стороной! И я также надеюсь на то, что Река также навсегда останется самым сплочённым племенем, где каждый игрок вносит в свой вклад! Отдельно хочу поздравить своего лучше друга Волчьего Взора с этим праздником! Пусть наша дружба никогда не разорвётся!"
+  },
+  // Page 14
+  {
+    author: "Анон",
+    text: "Морозный ветер сезона Голых Деревьев гулял в кронах, но под густыми ветвями остролиста было тихо. Ярко-алые ягоды светились в сумерках, словно украшения.\nПолосатая кошка, обычно активная и напористая, на миг позволила себе остановиться. Она вжалась в колючую тень, плотно обернув взъерошенный хвост вокруг лап, и посмотрела на первую звезду, пробившуюся сквозь зимние тучи.\nВ голове роилось множество мыслей.. Но в один миг уголки ее губ дрогнули в легкой, едва заметной ухмылке.\n— Что же.. Пусть этот новый круг лун принесет всем нам всем чуть больше поводов для тепла — даже посреди самой долгой зимы, — совсем тихо прошептала она, поудобнее укладывая подбородок на пушистую шерсть. — Мы все заслужили на это.\nТяжелые веки сомкнулись, и вечно неутомимая воительница наконец провалилась в глубокий, спокойный сон под надежной защитой остролиста.\n---\nс Новым Годом, речка!! ярко стяйте, вдохновляйте и радуйте близких, а также желаю никогда не забыть о том, что такое — счастье ♥"
+  },
+  // Page 15
+  {
+    author: "Ужонок",
+    text: "вот и подходит к концу этот год. хочется пожелать каждому крепкого здоровья, счастья, благополучия и исполнения самых заветных желаний. впереди нас ждет множество приятных событий, новых возможностей и поводов для радости. пусть новый год принесет только самое лучшее\nс новым годом! ✨ дабл ю"
+  },
+  // Page 16
+  {
+    author: "Прут",
+    text: "С новым годом любимая река! Хочу обратиться к отряду затеев. Вы самое лучшее, что случалось со мной за весь мой опыт на сайте. Все настолько хорошики, что говорю абсолютно всем – спасибо за то что вы такие, какие есть. Оставайтесь смешными, лёгкими на подъём, ответственными, креативными и крутыми. Я вас очень сильно люблю <3 Рин, Олю, Зверо, Вёху, Воющую лягушку, всех всех всех. Мы обязательно отправднуем день сотейника в новом году. Ваш любимый царь прутик <333"
+  },
+  // Page 17
+  {
+    author: "Ушан",
+    text: "С Новым годом, дорогие!!! Спасибо, что делаете наше племя таким тёплым и родным местом. Пусть впереди будет много крутых историй, побед и просто спокойных, счастливых дней 🐾🐾🐾"
+  },
+  // Page 18
+  {
+    author: "Анон",
+    text: "Ребятки, хочу поздравить всех читающих это с наступающим (или уже наступившим, смотря когда будете читать!!!) новым годом!! Хочу пожелать всем вам здоровья, благополучия, любви и, конечно, счастья. Я надеюсь, что этот год будет приносить как можно больше радостных моментов в жизни и просто хочу верить, что всё у всех будет хорошо. С праздником, будьте счастливы!"
+  },
+  // Page 19
+  {
+    author: "Воющая",
+    text: "С Новым Годом Речное племя!!! Пусть новый год принесет много радости и добра. Пусть родные и близкие будут рядом с вами в этом году. Желаю исполнения заветных желаний много тепла и позитива!"
+  },
+  // Page 20 (текст + картинка сновымгодомитд.png)
+  {
+    author: "Анон",
+    hasMeme: true,
+    text: "Этот год был непростым.... Следующий тоже будет непростым, но что без жизнь без приключений? Так даже интереснее\nПоздравляю всех с новым годом!!! Желаю теплых вечеров за любованием снегопада в окне, побольше приятных сердцу слов, признаний в любви, верных друзей, счастья хоть отбавляй, здоровья, чтобы не болеть!! Не забывайте хорошо спать и кушать, чтобы не ослабеть...\nЯ в реке совсем недавно, но это место уже успело стать мне домом и я хочу стараться для него и дальше, находить здесь много новых друзей и знакомых, СВЯЗАТЬ С КЕМ-ТО ЛОР!!!! Ну и тп, тд. В общем, мы вообще все прикольные рыбята, это место просто волшебно. Реке как племени можно пожелать только процветания и еще большего расцвета. Отдельно выделю мою охану, состоящую из Перепевки, Кромешной Тьмы, Хрумканья, Поганки и Ющи, которая к новому году уже успеет получить воинское имя, КОТОРОЕ Я НЕ ЗНАЮ!!!!\nВообще, короче, нереального вайба и сваги. Мы все такие разные, но вы все всё равно мои хоуми. С Новым Годом!!!!!!!!!!!!"
+  }
+];
+
+let greetings = EMBEDDED_GREETINGS.slice();
+
+/* ==================== КОЛОДА СЛУЧАЙНОГО ВЫБОРА БЕЗ ПОВТОРЕНИЙ ==================== */
+let deck = [];
+let lastShownIndex = -1;
+
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildDeck() {
+  deck = shuffleArray(greetings.map((_, i) => i));
+  if (deck.length > 1 && deck[deck.length - 1] === lastShownIndex) {
+    const swapIdx = Math.floor(Math.random() * (deck.length - 1));
+    [deck[deck.length - 1], deck[swapIdx]] = [deck[swapIdx], deck[deck.length - 1]];
+  }
+}
+
+function drawGreetingIndex() {
+  if (!greetings.length) return -1;
+  if (!deck.length) buildDeck();
+  const idx = deck.pop();
+  lastShownIndex = idx;
+  return idx;
+}
+
+async function loadGreetings() {
+  try {
+    if (APPS_SCRIPT_URL) {
+      const res = await fetch(APPS_SCRIPT_URL);
+      const data = await res.json();
+      if (Array.isArray(data) && data.length) {
+        greetings = data.map(item => {
+          if (typeof item === 'object' && item !== null) {
+            return { author: item.author || 'Речное племя', text: item.text || '', hasMeme: !!item.hasMeme };
+          }
+          return { author: 'Речное племя', text: String(item) };
+        }).filter(g => g.text.trim());
+        deck = [];
+        lastShownIndex = -1;
+        return;
+      }
+    }
+    if (SHEET_CSV_URL) {
+      const res = await fetch(SHEET_CSV_URL);
+      const text = await res.text();
+      const parsed = parseCSV(text);
+      if (parsed.length) {
+        greetings = parsed.map(item => ({ author: 'Речное племя', text: item }));
+        deck = [];
+        lastShownIndex = -1;
+      }
+    }
+  } catch (e) {
+    console.warn('Не удалось загрузить из таблицы, использую вшитые поздравления:', e);
+  }
+}
+
+function parseCSV(text) {
+  const rows = [];
+  let cur = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { cur += '"'; i++; }
+        else inQuotes = false;
+      } else cur += ch;
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === '\n') { rows.push(cur); cur = ''; }
+      else if (ch !== '\r') cur += ch;
+    }
+  }
+  if (cur) rows.push(cur);
+  if (rows.length && /^(поздравл|greeting|text)/i.test(rows[0].trim())) rows.shift();
+  return rows.map(r => r.trim()).filter(Boolean);
+}
+
+function showGreeting() {
+  const idx = drawGreetingIndex();
+  if (idx < 0) return;
+
+  const item = greetings[idx];
+  const authorEl = document.getElementById('modalAuthor');
+  const textEl = document.getElementById('greetingText');
+
+  if (typeof item === 'string') {
+    authorEl.textContent = 'Речное племя';
+    textEl.textContent = item;
+  } else {
+    authorEl.textContent = item.author || 'Речное племя';
+    textEl.textContent = item.text || '';
+
+    if (item.hasMeme) {
+      const meme = document.createElement('div');
+      meme.className = 'meme-card';
+      meme.innerHTML = '<img src="сновымгодомитд.png" alt="С Новым годом и т.д.">';
+      textEl.appendChild(meme);
+    }
+  }
+
+  document.getElementById('modal').classList.add('open');
+  document.querySelector('.modal-scroll').scrollTop = 0;
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+/* ==================== ФОНОВЫЙ СНЕГ ==================== */
+function createSnow() {
+  const container = document.getElementById('snowBg');
+  const count = 28;
+  const symbols = ['❄', '❅', '❆', '•'];
+
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('span');
+    s.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+    const size = 7 + Math.random() * 9;
+    const duration = 14 + Math.random() * 14;
+    const delay = -Math.random() * duration;
+    const opacity = 0.12 + Math.random() * 0.22;
+    const drift = (Math.random() - 0.5) * 80;
+
+    s.style.left = (Math.random() * 100) + '%';
+    s.style.fontSize = size.toFixed(1) + 'px';
+    s.style.opacity = opacity.toFixed(2);
+    s.style.animationDuration = duration.toFixed(1) + 's';
+    s.style.animationDelay = delay.toFixed(1) + 's';
+    s.style.setProperty('--drift', drift.toFixed(0) + 'px');
+    if (size > 12) s.style.filter = 'blur(0.4px)';
+
+    container.appendChild(s);
+  }
+}
+
+/* ==================== СТАРТ ==================== */
+document.addEventListener('DOMContentLoaded', () => {
+  loadGreetings();
+  createSnow();
+
+  document.querySelectorAll('.hotspot').forEach(btn => {
+    btn.addEventListener('click', showGreeting);
+  });
+
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modal').addEventListener('click', e => {
+    if (e.target.id === 'modal') closeModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+});
+</script>
+</body>
+</html>
